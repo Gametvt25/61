@@ -1,0 +1,204 @@
+-- =====================================
+-- SPAWN GUARDADO + TP
+-- GUI DESLIZABLE + SONIDOS + ANIMACIONES
+-- LocalScript
+-- =====================================
+
+-- Servicios
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
+
+local player = Players.LocalPlayer
+
+-- =====================================
+-- UTILIDADES
+-- =====================================
+
+local function getChar()
+	return player.Character or player.CharacterAdded:Wait()
+end
+
+local savedCFrame = nil
+local menuAbierto = true
+
+-- =====================================
+-- SONIDO CLICK
+-- =====================================
+
+local function playClick()
+	local s = Instance.new("Sound")
+	s.SoundId = "rbxassetid://12221967"
+	s.Volume = 0.8
+	s.Parent = SoundService
+	s:Play()
+	Debris:AddItem(s, 2)
+end
+
+-- =====================================
+-- ANIMACIÓN POP
+-- =====================================
+
+local function pop(btn)
+	local original = btn.Size
+	local grow = TweenService:Create(
+		btn,
+		TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+		{Size = original + UDim2.new(0,6,0,6)}
+	)
+	local shrink = TweenService:Create(
+		btn,
+		TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{Size = original}
+	)
+	grow:Play()
+	grow.Completed:Wait()
+	shrink:Play()
+end
+
+-- =====================================
+-- FADE TP
+-- =====================================
+
+local function screenFade()
+	local gui = Instance.new("ScreenGui", player.PlayerGui)
+	gui.IgnoreGuiInset = true
+
+	local frame = Instance.new("Frame", gui)
+	frame.Size = UDim2.new(1,0,1,0)
+	frame.BackgroundColor3 = Color3.new(0,0,0)
+	frame.BackgroundTransparency = 1
+
+	local fadeIn = TweenService:Create(frame, TweenInfo.new(0.15), {BackgroundTransparency = 0.35})
+	local fadeOut = TweenService:Create(frame, TweenInfo.new(0.25), {BackgroundTransparency = 1})
+
+	fadeIn:Play()
+	fadeIn.Completed:Wait()
+	fadeOut:Play()
+	fadeOut.Completed:Wait()
+	gui:Destroy()
+end
+
+-- =====================================
+-- GUI
+-- =====================================
+
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.ResetOnSpawn = false
+
+-- Marco del menú
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 320, 0, 220)
+frame.Position = UDim2.new(0, -320, 0.5, -110) -- empieza oculto
+frame.BackgroundColor3 = Color3.fromRGB(35,35,35)
+frame.Active = true
+frame.Draggable = true
+
+-- Botón abrir/cerrar (izquierda)
+local toggleBtn = Instance.new("TextButton", gui)
+toggleBtn.Size = UDim2.new(0, 35, 0, 35)
+toggleBtn.Position = UDim2.new(0, 5, 0.5, -18)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(170,0,0)
+toggleBtn.Text = "≡"
+toggleBtn.Font = Enum.Font.SourceSansBold
+toggleBtn.TextSize = 22
+toggleBtn.TextColor3 = Color3.new(1,1,1)
+
+-- Título
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,40)
+title.BackgroundTransparency = 1
+title.Text = "SPAWN MANAGER"
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 22
+title.TextColor3 = Color3.fromRGB(0,200,255)
+
+-- =====================================
+-- BOTONES
+-- =====================================
+
+local saveSpawnBtn = Instance.new("TextButton", frame)
+saveSpawnBtn.Size = UDim2.new(0.75,0,0,40)
+saveSpawnBtn.Position = UDim2.new(0.125,0,0.55,0)
+saveSpawnBtn.BackgroundColor3 = Color3.fromRGB(170,0,0)
+saveSpawnBtn.TextColor3 = Color3.fromRGB(0,200,255)
+saveSpawnBtn.Font = Enum.Font.SourceSansBold
+saveSpawnBtn.TextSize = 20
+saveSpawnBtn.Text = "Guardar Spawn"
+
+local tpSpawnBtn = Instance.new("TextButton", frame)
+tpSpawnBtn.Size = UDim2.new(0.75,0,0,40)
+tpSpawnBtn.Position = UDim2.new(0.125,0,0.75,0)
+tpSpawnBtn.BackgroundColor3 = Color3.fromRGB(170,0,0)
+tpSpawnBtn.TextColor3 = Color3.fromRGB(0,200,255)
+tpSpawnBtn.Font = Enum.Font.SourceSansBold
+tpSpawnBtn.TextSize = 20
+tpSpawnBtn.Text = "TP a Spawn"
+
+-- =====================================
+-- DESLIZAR MENÚ
+-- =====================================
+
+local function toggleMenu()
+	playClick()
+	menuAbierto = not menuAbierto
+
+	local goal = menuAbierto
+		and UDim2.new(0, 10, 0.5, -110)
+		or UDim2.new(0, -320, 0.5, -110)
+
+	TweenService:Create(
+		frame,
+		TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+		{Position = goal}
+	):Play()
+end
+
+toggleBtn.MouseButton1Click:Connect(function()
+	pop(toggleBtn)
+	toggleMenu()
+end)
+
+-- Abrir al inicio
+task.wait(0.2)
+toggleMenu()
+
+-- =====================================
+-- FUNCIONES
+-- =====================================
+
+saveSpawnBtn.MouseButton1Click:Connect(function()
+	playClick()
+	pop(saveSpawnBtn)
+
+	local hrp = getChar():FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+
+	savedCFrame = hrp.CFrame
+	saveSpawnBtn.Text = "Spawn Guardado ✔"
+	task.wait(1.2)
+	saveSpawnBtn.Text = "Guardar Spawn"
+end)
+
+tpSpawnBtn.MouseButton1Click:Connect(function()
+	playClick()
+	pop(tpSpawnBtn)
+
+	if not savedCFrame then
+		tpSpawnBtn.Text = "No hay Spawn ❌"
+		task.wait(1.2)
+		tpSpawnBtn.Text = "TP a Spawn"
+		return
+	end
+
+	local hrp = getChar():FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+
+	screenFade()
+	hrp.CFrame = savedCFrame + Vector3.new(0,3,0)
+
+	tpSpawnBtn.Text = "TP ✔"
+	task.wait(1)
+	tpSpawnBtn.Text = "TP a Spawn"
+end)
